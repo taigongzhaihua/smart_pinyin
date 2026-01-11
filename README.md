@@ -11,7 +11,7 @@
 - 📦 **零依赖部署**: 数据内嵌压缩，单个 6MB DLL 即可使用
 - 🎯 **智能消歧**: 基于 41 万词库的多音字智能消歧，准确率 100%
 - 🔤 **四种格式**: 带声调、不带声调、数字声调、首字母
-- 🌐 **跨语言**: 提供 C API，可被 C#、Python、Go、Node.js 等调用
+- 🌐 **跨语言**: C/C++/C#/Python/Go/Node.js 等，提供现代 C++ 头文件
 - 🔧 **批量处理**: 内置多线程批量转换，支持去重优化
 
 ## 📊 与其他库对比
@@ -61,7 +61,7 @@ fn main() {
 }
 ```
 
-### C/C++
+### C (纯 C API)
 
 ```c
 #include "smart_pinyin.h"
@@ -77,18 +77,44 @@ int main() {
         sp_string_free(result);
     }
     
-    // 批量转换
-    const char* texts[] = {"北京", "上海", "广州"};
-    SpBatchResult batch;
-    SpBatchOptions batch_opts = sp_batch_options_default();
-    
-    if (sp_convert_batch(texts, 3, &batch_opts, &batch) == SP_STATUS_OK) {
-        for (size_t i = 0; i < batch.count; i++) {
-            printf("%s\n", batch.results[i]);
+    return 0;
+}
+```
+
+### C++ (现代 C++ 风格)
+
+```cpp
+#include "smart_pinyin.hpp"
+#include <iostream>
+
+using namespace smart_pinyin;
+
+int main() {
+    try {
+        init();
+        
+        // 简单转换
+        std::cout << convert("中国人民银行") << std::endl;  // zhōng guó rén mín yín háng
+        
+        // 多音字消歧
+        std::cout << convert("银行") << std::endl;  // yín háng
+        std::cout << convert("行走") << std::endl;  // xíng zǒu
+        
+        // 不同格式
+        std::cout << convert("中国", Format::WithoutTone) << std::endl;     // zhong guo
+        std::cout << convert("中国", Format::WithToneNumber) << std::endl;  // zhong1 guo2
+        std::cout << convert("中国", Format::FirstLetter) << std::endl;     // zg
+        
+        // 批量转换
+        std::vector<std::string> texts = {"北京", "上海", "广州"};
+        auto result = convert_batch(texts);
+        for (const auto& r : result.results) {
+            std::cout << r << std::endl;
         }
-        sp_batch_result_free(&batch);
+        
+    } catch (const PinyinException& e) {
+        std::cerr << "Error: " << e.what() << std::endl;
     }
-    
     return 0;
 }
 ```
@@ -195,7 +221,11 @@ smart_pinyin_capi/
 │   ├── BasicCharacterPinyin.txt  # 单字拼音数据
 │   └── BasicWordPinyin.txt       # 词语拼音数据
 ├── include/
-│   └── smart_pinyin.h   # C 头文件
+│   ├── smart_pinyin.h   # C 头文件
+│   └── smart_pinyin.hpp # C++ 头文件 (Header-only)
+├── examples/
+│   ├── c_client.c       # C 使用示例
+│   └── cpp_client.cpp   # C++ 使用示例
 ├── build.rs             # 构建脚本（数据预编译）
 └── Cargo.toml
 ```
