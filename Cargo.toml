@@ -1,0 +1,47 @@
+[package]
+name = "smart_pinyin_capi"
+version = "0.2.0"
+edition = "2024"
+build = "build.rs"
+description = "高性能中文拼音转换库，支持多音字智能消歧、四种输出格式、C API"
+license = "MIT"
+repository = "https://github.com/taigongzhaihua/Smart.Pinyin"
+keywords = ["pinyin", "chinese", "ffi", "capi"]
+categories = ["text-processing", "internationalization"]
+readme = "README.md"
+
+[lib]
+# cdylib: 生成 C 动态库 (DLL/so/dylib)
+# rlib: 生成 Rust 静态库，供 bin 目标和测试使用
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# 高效序列化
+serde = { version = "1.0", features = ["derive"] }
+bincode = "1.3"
+# 完美哈希函数 - 编译时生成，O(1) 查询
+phf = { version = "0.11", features = ["macros"] }
+# Unicode 处理
+unicode-segmentation = "1.10"
+# 懒初始化
+once_cell = "1.19"
+# 并行处理
+rayon = "1.10"
+# 数据压缩（纯 Rust，高压缩率）
+flate2 = "1.0"
+
+[build-dependencies]
+phf_codegen = "0.11"
+serde = { version = "1.0", features = ["derive"] }
+bincode = "1.3"
+flate2 = "1.0"
+
+[features]
+default = ["embedded-data"]
+# 启用此特性将数据嵌入二进制文件
+embedded-data = []
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = 3
